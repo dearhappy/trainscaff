@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Be Advance Scaffolder — Safety Training & QR Card</title>
+    <title>Be Advance Scaffolder — Safety Training &amp; QR Card</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
         
         /* Optimization for Google Sites Iframe Embedding */
         html, body { 
@@ -26,27 +26,27 @@
         .fade-in { animation: fadeIn 0.3s ease-in-out; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         
-        /* Premium ID Card Styles */
+        /* Exact ISO CR80 PVC Card Proportions (54mm x 85.6mm -> 320px x 508px) */
         .id-card-container {
             width: 320px;
-            height: 525px; 
-            background: white;
-            border-radius: 12px;
+            height: 508px; 
+            background: #ffffff;
+            border-radius: 10px;
             overflow: hidden;
             border: 1px solid #cbd5e1;
             position: relative;
             box-sizing: border-box;
-            background-image: radial-gradient(#ffffff 35%, #f1f5f9 100%);
+            background-image: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
         }
         
-        /* Security Pattern Watermark */
+        /* Subtle Corporate Micro-Grid Watermark */
         .guilloche-bg {
             position: absolute;
             inset: 0;
             pointer-events: none;
-            opacity: 0.07;
-            background-image: repeating-linear-gradient(45deg, #334155 0px, #334155 1px, transparent 1px, transparent 10px),
-                              repeating-linear-gradient(-45deg, #334155 0px, #334155 1px, transparent 1px, transparent 10px);
+            opacity: 0.05;
+            background-image: repeating-linear-gradient(45deg, #1e293b 0px, #1e293b 1px, transparent 1px, transparent 11px),
+                              repeating-linear-gradient(-45deg, #1e293b 0px, #1e293b 1px, transparent 1px, transparent 11px);
         }
     </style>
 </head>
@@ -63,6 +63,7 @@
         const APP_BASE_URL = "https://dearhappy.github.io/trainscaff/";
         const MSME_NAME = "FIELD INCHARGE";
         const MSME_UDYAM_NO = "UDYAM-PB-08-0060625";
+        const WEBSITE_DOMAIN = "www.fieldincharge.in";
 
         // --- GLOBAL STATE ---
         let state = {
@@ -117,6 +118,19 @@
             return `${APP_BASE_URL}?verify=${encodeURIComponent(trainingId)}`;
         }
 
+        function getCardDates() {
+            const now = new Date();
+            const valid = new Date(now);
+            valid.setFullYear(valid.getFullYear() + 1);
+            const fmt = (d) => {
+                const dd = String(d.getDate()).padStart(2, '0');
+                const mm = String(d.getMonth() + 1).padStart(2, '0');
+                const yyyy = d.getFullYear();
+                return `${dd}/${mm}/${yyyy}`;
+            };
+            return { issued: fmt(now), validTill: fmt(valid) };
+        }
+
         function getStampMonthYear() {
             const months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
             const now = new Date();
@@ -125,46 +139,50 @@
 
         function generateQrDataUrl(value) {
             try {
+                // High-res 400px source so QR stays razor-sharp at 600 DPI PVC print
                 const qr = new QRious({
                     value: value,
-                    size: 180,
+                    size: 400,
                     level: 'M',
                     background: '#ffffff',
-                    foreground: '#0f172a'
+                    foreground: '#0b192c'
                 });
-                return qr.toDataURL();
+                return qr.toDataURL('image/png');
             } catch (e) {
                 console.error("QR error", e);
                 return "";
             }
         }
 
+        // Corporate Header Monogram Emblem SVG
+        function buildCorporateEmblemSvg() {
+            return `
+                <svg width="34" height="34" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="display:block;">
+                    <polygon points="32,3 57,17 57,47 32,61 7,47 7,17" fill="#132a4a" stroke="#f59e0b" stroke-width="3.2"/>
+                    <polygon points="32,9 51,20 51,44 32,55 13,44 13,20" fill="none" stroke="#fde68a" stroke-width="1" opacity="0.65"/>
+                    <text x="32" y="39" text-anchor="middle" fill="#fbbf24" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="900" letter-spacing="0.5">FI</text>
+                </svg>
+            `;
+        }
+
         // Unique Industrial Hex-Coupler Digital Verification Stamp (Razor-sharp Inline SVG)
         function buildDigitalStampSvg(isSample = false) {
             const stampDate = getStampMonthYear();
-            const ribbonFill = isSample ? "#d97706" : "#16a34a";
+            const ribbonFill = isSample ? "#d97706" : "#15803d";
             const ribbonStroke = isSample ? "#fde68a" : "#86efac";
             const ribbonLabel = isSample ? "SAMPLE SEAL" : "E-VERIFIED";
 
             return `
-                <svg width="66" height="66" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" style="display:block; overflow:visible;">
-                    <g transform="rotate(-10 60 60)">
-                        <!-- Industrial 12-Point Hex/Gear Outer Seal -->
+                <svg width="62" height="62" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" style="display:block; overflow:visible;">
+                    <g transform="rotate(-9 60 60)">
                         <polygon points="60,4 72,11 86,9 94,21 108,26 109,40 116,53 111,67 113,81 101,90 97,104 83,106 72,115 58,111 45,115 34,106 20,104 16,90 4,81 6,67 1,53 8,40 9,26 23,21 31,9 45,11"
-                                 fill="#0f172a" stroke="#f59e0b" stroke-width="2.6" />
-                        <!-- Inner Metallic & Security Rings -->
-                        <circle cx="60" cy="60" r="46" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5" />
+                                 fill="#0b192c" stroke="#f59e0b" stroke-width="2.6" />
+                        <circle cx="60" cy="60" r="46" fill="#132a4a" stroke="#fbbf24" stroke-width="1.5" />
                         <circle cx="60" cy="60" r="40" fill="none" stroke="#f59e0b" stroke-width="1" stroke-dasharray="3,2.5" />
-
-                        <!-- Top Brand Label -->
                         <text x="60" y="33" text-anchor="middle" fill="#fde68a" font-family="Inter, Arial, sans-serif" font-size="8.2" font-weight="900" letter-spacing="0.8">FIELD INCHARGE</text>
                         <text x="60" y="43" text-anchor="middle" fill="#94a3b8" font-family="Inter, Arial, sans-serif" font-size="6.2" font-weight="700" letter-spacing="1.1">MSME • SAFETY</text>
-
-                        <!-- Center Tilted Verification Ribbon -->
                         <rect x="6" y="49" width="108" height="22" rx="4" fill="${ribbonFill}" stroke="${ribbonStroke}" stroke-width="1.4" />
                         <text x="60" y="64" text-anchor="middle" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="11.5" font-weight="900" letter-spacing="1.2">${ribbonLabel}</text>
-
-                        <!-- Bottom Dynamic Date & Digital Auth Text -->
                         <text x="60" y="83" text-anchor="middle" fill="#fbbf24" font-family="Inter, Arial, sans-serif" font-size="8.5" font-weight="900" letter-spacing="1">${stampDate}</text>
                         <text x="60" y="93" text-anchor="middle" fill="#cbd5e1" font-family="Inter, Arial, sans-serif" font-size="5.8" font-weight="700" letter-spacing="0.7">DIGITAL SEAL</text>
                     </g>
@@ -172,114 +190,171 @@
             `;
         }
 
-        // Reusable Training Card Renderer (Used for both Earned Card & Sample Card)
+        // Executive CR80 Corporate Training Card Renderer (320x508px -> Exports at 1280x2032px 600 DPI)
         function buildTrainingCardHtml(cardData, scorePct, isSample = false) {
             const qrTarget = isSample ? APP_BASE_URL : getVerifyUrl(cardData.trainingId);
             const qrDataUrl = generateQrDataUrl(qrTarget);
+            const dates = getCardDates();
 
+            // Photo uses exact 5:6 pre-cropped lossless HD <img> so html2canvas renders at full 600 DPI sharpness
             const photoMarkup = isSample
-                ? `<div class="w-full h-full bg-gradient-to-b from-slate-100 to-slate-200 flex flex-col items-center justify-end pt-2">
-                        <svg viewBox="0 0 80 86" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M22 27 C22 14, 58 14, 58 27 Z" fill="#f59e0b"/>
-                            <rect x="17" y="25" width="46" height="5" rx="2.5" fill="#d97706"/>
-                            <rect x="36" y="15" width="8" height="11" rx="2" fill="#fbbf24"/>
-                            <circle cx="40" cy="39" r="13" fill="#475569"/>
-                            <path d="M12 86 C12 62, 68 62, 68 86 Z" fill="#1e293b"/>
-                            <path d="M25 65 L33 86 L47 86 L55 65 C46 62, 34 62, 25 65 Z" fill="#84cc16"/>
-                            <rect x="29" y="65" width="4" height="21" fill="#e2e8f0" opacity="0.85"/>
-                            <rect x="47" y="65" width="4" height="21" fill="#e2e8f0" opacity="0.85"/>
+                ? `<div class="w-full h-full bg-gradient-to-b from-slate-100 to-slate-200 flex items-end justify-center">
+                        <svg viewBox="0 0 90 108" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M24 34 C24 18, 66 18, 66 34 Z" fill="#f59e0b"/>
+                            <rect x="18" y="32" width="54" height="6" rx="3" fill="#d97706"/>
+                            <rect x="40" y="19" width="10" height="14" rx="2.5" fill="#fbbf24"/>
+                            <circle cx="45" cy="50" r="15" fill="#475569"/>
+                            <path d="M12 108 C12 78, 78 78, 78 108 Z" fill="#0f172a"/>
+                            <path d="M28 81 L37 108 L53 108 L62 81 C52 77, 38 77, 28 81 Z" fill="#84cc16"/>
+                            <rect x="33" y="81" width="4.5" height="27" fill="#f1f5f9" opacity="0.88"/>
+                            <rect x="52.5" y="81" width="4.5" height="27" fill="#f1f5f9" opacity="0.88"/>
                         </svg>
                    </div>`
-                : `<div style="background-image: url('${cardData.photo}'); background-size: cover; background-position: center;" class="w-full h-full"></div>`;
+                : `<img src="${cardData.photo}" alt="Candidate Photo" class="w-full h-full block" />`;
 
             const sampleWatermark = isSample
                 ? `<div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; z-index:30;">
-                        <div style="transform: rotate(-30deg); border: 3px solid rgba(220, 38, 38, 0.35); color: rgba(220, 38, 38, 0.28); font-size: 34px; font-weight: 900; letter-spacing: 6px; padding: 4px 16px; border-radius: 8px; background: rgba(255,255,255,0.2);">
+                        <div style="transform: rotate(-28deg); border: 3px solid rgba(220, 38, 38, 0.34); color: rgba(220, 38, 38, 0.25); font-size: 36px; font-weight: 900; letter-spacing: 6px; padding: 4px 18px; border-radius: 8px; background: rgba(255,255,255,0.22);">
                             SAMPLE
                         </div>
                    </div>`
                 : '';
 
             return `
-                <div id="id-card-node" class="id-card-container flex flex-col mb-6 bg-white shadow-xl">
+                <div id="id-card-node" class="id-card-container flex flex-col mb-6 shadow-2xl">
                     <div class="guilloche-bg"></div>
                     ${sampleWatermark}
-                    
-                    <!-- Header Band -->
-                    <div class="relative bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white pt-3.5 pb-3 px-3 text-center border-b-2 border-amber-500 z-10 shrink-0">
-                        <div class="flex items-center justify-between px-1 mb-1.5">
-                            <div class="px-1.5 py-0.5 bg-amber-500 rounded font-black text-[7px] text-slate-950 tracking-wider uppercase shadow">MSME REGD.</div>
-                            <div class="border ${isSample ? 'border-amber-300/60 bg-amber-600/90' : 'border-green-400/50 bg-green-600/90'} px-2 py-0.5 rounded inline-flex items-center gap-1">
-                                <span class="text-[8px] font-black tracking-widest uppercase text-white">${isSample ? 'SAMPLE PREVIEW' : 'VERIFIED PASS'}</span>
+
+                    <!-- Top Brushed Gold Security Bar -->
+                    <div class="h-[3.5px] w-full shrink-0 z-20" style="background: linear-gradient(90deg, #b45309 0%, #fde68a 50%, #b45309 100%);"></div>
+
+                    <!-- 1. Executive Corporate Header -->
+                    <div class="relative text-white px-3 pt-2.5 pb-2 border-b border-amber-500/60 z-10 shrink-0" style="background: linear-gradient(135deg, #0b192c 0%, #16325b 55%, #0b192c 100%);">
+                        <div class="flex items-center gap-2.5">
+                            <div class="shrink-0">
+                                ${buildCorporateEmblemSvg()}
                             </div>
-                            <div class="w-6 h-6 bg-indigo-800 rounded-full flex items-center justify-center border border-amber-400/60 text-amber-400">
-                                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                            <div class="flex-1 text-left min-w-0">
+                                <div class="flex items-center justify-between gap-1">
+                                    <h1 class="text-[13px] font-black tracking-wider uppercase text-white leading-none">${MSME_NAME}</h1>
+                                    <span class="px-1.5 py-[2px] rounded bg-amber-400 text-[#0b192c] text-[6.5px] font-black tracking-wider uppercase leading-none">MSME REGD.</span>
+                                </div>
+                                <p class="text-[8px] font-extrabold tracking-wide uppercase text-amber-300 mt-1 leading-none">ADVANCED SCAFFOLD SAFETY TRAINING</p>
+                                <p class="text-[6.5px] font-semibold text-slate-300 tracking-wide mt-1 leading-none">GOVT. OF INDIA UDYAM: ${MSME_UDYAM_NO}</p>
                             </div>
                         </div>
-                        <h2 class="text-[13px] font-black tracking-wider uppercase text-amber-400 leading-tight">TRAINING COMPLETED</h2>
-                        <p class="text-[8px] tracking-wider uppercase text-slate-100 font-bold mt-0.5">ADVANCED SCAFFOLD SAFETY TRAINING</p>
-                        <p class="text-[7px] text-amber-200/90 font-semibold mt-1">${MSME_NAME} • UDYAM NO: ${MSME_UDYAM_NO}</p>
                     </div>
-                    
-                    <!-- Main Body -->
-                    <div class="flex-1 px-3.5 pt-2.5 pb-1.5 flex flex-col relative z-10">
-                        <!-- Top Row: Photo + Real Scannable QR -->
-                        <div class="w-full flex justify-between items-center gap-3 mb-2">
-                            <div class="w-[80px] h-[90px] rounded-md border-2 border-slate-300 overflow-hidden bg-slate-100 shrink-0 shadow-sm relative">
+
+                    <!-- 2. Status & Score Credential Strip -->
+                    <div class="px-3 py-1 flex items-center justify-between z-10 shrink-0 border-b border-slate-200" style="background: ${isSample ? '#fef3c7' : '#ecfdf5'};">
+                        <span class="text-[7.5px] font-black tracking-wider uppercase ${isSample ? 'text-amber-800' : 'text-emerald-800'}">
+                            ● ${isSample ? 'SAMPLE CARD PREVIEW' : 'TRAINING COMPLETED • VERIFIED'}
+                        </span>
+                        <span class="px-1.5 py-[1.5px] rounded ${isSample ? 'bg-amber-600' : 'bg-emerald-700'} text-white text-[7px] font-black tracking-wider uppercase">
+                            SCORE: ${scorePct}% • PASS
+                        </span>
+                    </div>
+
+                    <!-- 3. Main Body (Zero Blank Space Layout) -->
+                    <div class="flex-1 px-3 py-2 flex flex-col justify-between relative z-10">
+
+                        <!-- Hero Row: HD Portrait Photo + Identity Summary & High-Res QR -->
+                        <div class="flex items-stretch gap-2.5">
+                            <!-- Exact 5:6 Portrait Frame (90px x 108px) -->
+                            <div class="w-[90px] h-[108px] rounded-md border-2 border-[#132a4a] overflow-hidden bg-slate-100 shrink-0 shadow-sm relative">
                                 ${photoMarkup}
-                                <div class="absolute bottom-0 inset-x-0 bg-slate-900/85 text-amber-400 text-[6.5px] font-extrabold text-center py-0.5 tracking-widest uppercase">TRAINED</div>
+                                <div class="absolute bottom-0 inset-x-0 bg-[#0b192c]/90 text-amber-300 text-[6.5px] font-black text-center py-[2px] tracking-widest uppercase">
+                                    CERTIFIED
+                                </div>
                             </div>
-                            
-                            <div class="flex-1 flex flex-col items-end">
-                                <p class="text-[9px] text-slate-500 font-bold uppercase tracking-wide mb-1">ID: <span class="text-slate-900 font-black">${escapeHtml(cardData.trainingId)}</span></p>
-                                <div class="p-1 bg-white border border-slate-300 rounded-md shadow-sm text-center">
-                                    ${qrDataUrl ? `<img src="${qrDataUrl}" alt="Verify QR" class="w-[62px] h-[62px] block mx-auto" />` : ''}
-                                    <p class="text-[5.5px] font-extrabold text-slate-600 uppercase tracking-wider mt-0.5 leading-none">${isSample ? 'Scan to Start' : 'Scan to Verify'}</p>
+
+                            <!-- Right Identity + Dates + QR Block -->
+                            <div class="flex-1 flex flex-col justify-between min-w-0">
+                                <div class="text-left">
+                                    <p class="text-[6.5px] font-bold text-slate-400 uppercase tracking-widest leading-none">Candidate Name</p>
+                                    <h2 class="text-[12px] font-black text-[#0b192c] uppercase leading-tight mt-0.5 break-words">${escapeHtml(cardData.name)}</h2>
+                                    <div class="mt-1">
+                                        <span class="inline-block px-2 py-[2px] rounded bg-[#132a4a] text-amber-300 text-[7.5px] font-extrabold uppercase tracking-wide leading-tight">
+                                            ${escapeHtml(cardData.designation)}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <!-- Card Metadata + Scannable QR Side-by-Side -->
+                                <div class="flex items-end justify-between gap-1.5 pt-1.5 border-t border-slate-200 mt-1">
+                                    <div class="text-left space-y-[3px]">
+                                        <div>
+                                            <p class="text-[6px] font-bold text-slate-400 uppercase leading-none">Card ID</p>
+                                            <p class="text-[8px] font-black text-slate-900 leading-tight">${escapeHtml(cardData.trainingId)}</p>
+                                        </div>
+                                        <div>
+                                            <p class="text-[6px] font-bold text-slate-400 uppercase leading-none">Issued On</p>
+                                            <p class="text-[7.5px] font-bold text-slate-800 leading-tight">${dates.issued}</p>
+                                        </div>
+                                        <div>
+                                            <p class="text-[6px] font-bold text-slate-400 uppercase leading-none">Valid Thru</p>
+                                            <p class="text-[7.5px] font-extrabold text-emerald-700 leading-tight">${dates.validTill}</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="p-1 bg-white border border-slate-300 rounded shadow-sm text-center shrink-0">
+                                        ${qrDataUrl ? `<img src="${qrDataUrl}" alt="Verify QR" class="w-[52px] h-[52px] block mx-auto" />` : ''}
+                                        <p class="text-[5px] font-black text-slate-700 uppercase tracking-wider mt-[2px] leading-none">${isSample ? 'SCAN PORTAL' : 'SCAN VERIFY'}</p>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                        
-                        <!-- Candidate Details Table -->
-                        <div class="w-full text-[9.5px] text-left border border-slate-200 rounded-md bg-white/95 overflow-hidden shadow-sm">
-                            <div class="flex border-b border-slate-100 bg-slate-50">
-                                <span class="w-[74px] px-2 py-1 text-slate-500 font-semibold border-r border-slate-100 shrink-0">Name</span>
-                                <span class="flex-1 px-2 py-1 text-slate-900 font-black uppercase truncate">${escapeHtml(cardData.name)}</span>
+
+                        <!-- Corporate 2x2 Candidate Details Grid -->
+                        <div class="grid grid-cols-2 border border-slate-200 rounded-md overflow-hidden bg-white shadow-sm text-left">
+                            <div class="px-2 py-1.5 border-b border-r border-slate-200 bg-slate-50/70">
+                                <p class="text-[6px] font-bold text-slate-400 uppercase tracking-wider leading-none">Work Experience</p>
+                                <p class="text-[9.5px] font-extrabold text-slate-900 mt-0.5 leading-snug">${escapeHtml(cardData.experience)}</p>
                             </div>
-                            <div class="flex border-b border-slate-100 bg-indigo-50/60">
-                                <span class="w-[74px] px-2 py-1 text-indigo-700 font-bold border-r border-indigo-100 shrink-0">Designation</span>
-                                <span class="flex-1 px-2 py-1 text-indigo-950 font-black uppercase truncate">${escapeHtml(cardData.designation)}</span>
+                            <div class="px-2 py-1.5 border-b border-slate-200 bg-slate-50/70">
+                                <p class="text-[6px] font-bold text-slate-400 uppercase tracking-wider leading-none">Age &amp; Blood Group</p>
+                                <p class="text-[9.5px] font-extrabold text-slate-900 mt-0.5 leading-snug">
+                                    ${escapeHtml(cardData.age)} Yrs &nbsp;|&nbsp; <span class="text-red-600 font-black">${escapeHtml(cardData.bloodGroup)}</span>
+                                </p>
                             </div>
-                            <div class="flex border-b border-slate-100">
-                                <span class="w-[74px] px-2 py-1 text-slate-500 font-semibold border-r border-slate-100 shrink-0">Experience</span>
-                                <span class="flex-1 px-2 py-1 text-slate-800 font-bold truncate">${escapeHtml(cardData.experience)}</span>
+                            <div class="px-2 py-1.5 border-r border-slate-200">
+                                <p class="text-[6px] font-bold text-slate-400 uppercase tracking-wider leading-none">Mobile Number</p>
+                                <p class="text-[9.5px] font-extrabold text-slate-900 mt-0.5 leading-snug">${escapeHtml(cardData.mobile)}</p>
                             </div>
-                            <div class="flex border-b border-slate-100 bg-slate-50">
-                                <span class="w-[74px] px-2 py-1 text-slate-500 font-semibold border-r border-slate-100 shrink-0">Age / B.G.</span>
-                                <span class="flex-1 px-2 py-1 text-slate-800 font-bold">${escapeHtml(cardData.age)} Yrs &nbsp;|&nbsp; <span class="text-red-600 font-extrabold">${escapeHtml(cardData.bloodGroup)}</span></span>
-                            </div>
-                            <div class="flex border-b border-slate-100">
-                                <span class="w-[74px] px-2 py-1 text-slate-500 font-semibold border-r border-slate-100 shrink-0">Mobile</span>
-                                <span class="flex-1 px-2 py-1 text-slate-800 font-bold">${escapeHtml(cardData.mobile)}</span>
-                            </div>
-                            <div class="flex border-b border-slate-100 bg-slate-50">
-                                <span class="w-[74px] px-2 py-1 text-slate-500 font-semibold border-r border-slate-100 shrink-0">Aadhaar</span>
-                                <span class="flex-1 px-2 py-1 text-slate-800 font-bold">${escapeHtml(cardData.aadhaar)}</span>
-                            </div>
-                            <div class="flex">
-                                <span class="w-[74px] px-2 py-1 text-slate-500 font-semibold border-r border-slate-100 shrink-0">Score / Date</span>
-                                <span class="flex-1 px-2 py-1 text-slate-800 font-bold"><span class="text-green-600 font-black">${scorePct}%</span> &nbsp;|&nbsp; ${new Date().toLocaleDateString()}</span>
+                            <div class="px-2 py-1.5">
+                                <p class="text-[6px] font-bold text-slate-400 uppercase tracking-wider leading-none">Aadhaar ID</p>
+                                <p class="text-[9.5px] font-extrabold text-slate-900 mt-0.5 leading-snug">${escapeHtml(cardData.aadhaar)}</p>
                             </div>
                         </div>
+
+                        <!-- Meaningful Safety Competency & Standard Panel -->
+                        <div class="rounded-md border border-slate-200 bg-slate-50/90 px-2.5 py-2 text-left relative overflow-hidden" style="border-left: 3px solid #132a4a;">
+                            <div class="flex items-center justify-between mb-1">
+                                <p class="text-[7px] font-black text-[#132a4a] uppercase tracking-wider leading-none">Competency &amp; Safety Scope</p>
+                                <span class="text-[6px] font-extrabold text-indigo-800 bg-indigo-100 px-1.5 py-[1px] rounded">IS 3696 • OSHA 1926</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-x-2 gap-y-[3px] text-[7.2px] font-bold text-slate-700 leading-tight">
+                                <p><span class="text-emerald-600 font-black">✓</span> Safe Erection &amp; Dismantling</p>
+                                <p><span class="text-emerald-600 font-black">✓</span> Fall Protection &amp; PPE</p>
+                                <p><span class="text-emerald-600 font-black">✓</span> Component &amp; Load Checks</p>
+                                <p><span class="text-emerald-600 font-black">✓</span> Access, Ties &amp; Tagging</p>
+                            </div>
+                            <p class="text-[6px] text-slate-500 font-medium leading-snug mt-1.5 pt-1 border-t border-slate-200">
+                                Certified upon passing the 30-point theoretical &amp; equipment safety evaluation (80%+ pass standard). Subject to site HSE rules.
+                            </p>
+                        </div>
+
                     </div>
-                    
-                    <!-- Footer Band with Unique Industrial Digital Stamp -->
-                    <div class="mt-auto px-3.5 py-2 border-t-2 border-amber-500/70 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white flex items-center justify-between relative z-20 shrink-0">
+
+                    <!-- 4. Corporate Security Footer + Unique Hex Digital Stamp -->
+                    <div class="mt-auto px-3 py-2 border-t-2 border-amber-500/80 text-white flex items-center justify-between relative z-20 shrink-0" style="background: linear-gradient(135deg, #0b192c 0%, #16325b 55%, #0b192c 100%);">
                         <div class="text-left pr-2">
-                            <p class="text-[8px] text-amber-400 font-black tracking-widest uppercase leading-tight">DIGITALLY AUTHENTICATED</p>
-                            <p class="text-[6.5px] text-slate-200 font-semibold mt-0.5 leading-tight">${isSample ? 'Complete Exam (80%+) to Earn Yours' : 'Scan QR Code for Live Verification'}</p>
-                            <p class="text-[5.5px] text-slate-400 uppercase tracking-wider mt-1 leading-none">No Physical Signature Required</p>
+                            <p class="text-[7.5px] text-amber-400 font-black tracking-widest uppercase leading-none">DIGITALLY AUTHENTICATED</p>
+                            <p class="text-[7px] text-white font-bold mt-1 leading-none">${WEBSITE_DOMAIN}</p>
+                            <p class="text-[6px] text-slate-300 font-medium mt-0.5 leading-tight">${MSME_NAME} Safety Training Division</p>
+                            <p class="text-[5.5px] text-slate-400 uppercase tracking-wider mt-1 leading-none">Live QR Record • No Physical Sign Needed</p>
                         </div>
-                        <div class="shrink-0 -mt-3 -mb-1">
+                        <div class="shrink-0 -mt-2.5 -mb-1">
                             ${buildDigitalStampSvg(isSample)}
                         </div>
                     </div>
@@ -465,15 +540,53 @@
             }
         }
 
+        // High-Resolution Portrait Pre-Cropper (750x900px Lossless PNG -> Zero Blur, Zero Stretch)
         function handlePhotoUpload(input) {
             if (input.files && input.files[0]) {
                 const reader = new FileReader();
                 reader.onload = function(e) {
-                    state.examUser.photo = e.target.result;
-                    document.getElementById('photo-preview').src = e.target.result;
-                    document.getElementById('photo-preview').classList.remove('hidden');
-                    document.getElementById('photo-placeholder').classList.add('hidden');
-                }
+                    const img = new Image();
+                    img.onload = function() {
+                        const targetW = 750;
+                        const targetH = 900;
+                        const targetRatio = targetW / targetH;
+                        const srcRatio = img.width / img.height;
+
+                        let sx = 0, sy = 0, sWidth = img.width, sHeight = img.height;
+                        if (srcRatio > targetRatio) {
+                            sWidth = img.height * targetRatio;
+                            sx = (img.width - sWidth) / 2;
+                        } else {
+                            sHeight = img.width / targetRatio;
+                            // Slight top bias (20%) so head & safety helmet stay cleanly framed
+                            sy = (img.height - sHeight) * 0.2;
+                        }
+
+                        const canvas = document.createElement('canvas');
+                        canvas.width = targetW;
+                        canvas.height = targetH;
+                        const ctx = canvas.getContext('2d');
+                        ctx.imageSmoothingEnabled = true;
+                        ctx.imageSmoothingQuality = 'high';
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, targetW, targetH);
+                        ctx.drawImage(img, sx, sy, sWidth, sHeight, 0, 0, targetW, targetH);
+
+                        const hdPhotoDataUrl = canvas.toDataURL('image/png');
+                        state.examUser.photo = hdPhotoDataUrl;
+
+                        const preview = document.getElementById('photo-preview');
+                        const placeholder = document.getElementById('photo-placeholder');
+                        if (preview) {
+                            preview.src = hdPhotoDataUrl;
+                            preview.classList.remove('hidden');
+                        }
+                        if (placeholder) {
+                            placeholder.classList.add('hidden');
+                        }
+                    };
+                    img.src = e.target.result;
+                };
                 reader.readAsDataURL(input.files[0]);
             }
         }
@@ -528,7 +641,7 @@
 
             setTimeout(() => {
                 downloadIDCard(false);
-                setTimeout(() => downloadReportCardPDF(), 1500); 
+                setTimeout(() => downloadReportCardPDF(), 1600); 
             }, 600);
         }
 
@@ -609,23 +722,50 @@
             lucide.createIcons();
         }
 
-        // --- DOWNLOAD FUNCTIONS ---
-        function downloadIDCard(isSample = false) {
+        // --- HD 600 DPI CARD CAPTURE & PVC PRINT EXPORTS ---
+        async function captureHDCardCanvas() {
             const card = document.getElementById('id-card-node');
-            if (!card) return;
-            html2canvas(card, { 
-                scale: 3, 
+            if (!card) return null;
+            try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
+
+            // 320x508 @ scale 4 = 1280 x 2032 px (True ~600 DPI CR80 PVC Print Resolution)
+            return await html2canvas(card, { 
+                scale: 4, 
                 useCORS: true,
+                allowTaint: false,
+                backgroundColor: '#ffffff',
                 width: 320, 
-                height: 525 
-            }).then(canvas => {
-                const a = document.createElement('a');
-                a.download = isSample 
-                    ? `Sample-Training-Card-FieldIncharge.png` 
-                    : `Training-Card-${state.examUser.name}.png`;
-                a.href = canvas.toDataURL("image/png");
-                a.click();
+                height: 508,
+                scrollX: 0,
+                scrollY: -window.scrollY
             });
+        }
+
+        async function downloadIDCard(isSample = false) {
+            const canvas = await captureHDCardCanvas();
+            if (!canvas) return;
+            const a = document.createElement('a');
+            a.download = isSample 
+                ? `Sample-PVC-Training-Card-HD.png` 
+                : `Training-Card-HD-${state.examUser.name}.png`;
+            a.href = canvas.toDataURL("image/png", 1.0);
+            a.click();
+        }
+
+        async function downloadPVCPrintPDF(isSample = false) {
+            const canvas = await captureHDCardCanvas();
+            if (!canvas) return;
+            const imgData = canvas.toDataURL("image/png", 1.0);
+            // Exact ISO/IEC 7810 ID-1 (CR80 PVC Card) dimensions: 54 mm x 85.6 mm
+            const pdf = new window.jspdf.jsPDF({
+                orientation: 'portrait',
+                unit: 'mm',
+                format: [54, 85.6]
+            });
+            pdf.addImage(imgData, 'PNG', 0, 0, 54, 85.6, undefined, 'NONE');
+            pdf.save(isSample 
+                ? `Sample-PVC-Card-CR80.pdf` 
+                : `PVC-Print-Card-CR80-${state.examUser.name}.pdf`);
         }
 
         function downloadReportCardPDF() {
@@ -643,7 +783,7 @@
                     <p class="text-lg font-bold mt-2">Candidate: ${escapeHtml(state.examUser.name)}</p>
                     ${state.examUser.designation ? `<p class="text-slate-600">Designation: ${escapeHtml(state.examUser.designation)}</p>` : ''}
                     <p class="text-slate-600">Mobile: ${escapeHtml(state.examUser.mobile)}</p>
-                    <p class="text-slate-600">Date: ${new Date().toLocaleDateString()}</p>
+                    <p class="text-slate-600">Date: ${getCardDates().issued}</p>
                     <p class="text-xl font-bold mt-2 ${percentage >= 80 ? 'text-green-600' : 'text-red-600'}">Final Score: ${percentage}% (${state.examScore} / ${total})</p>
                 </div>
                 <div>
@@ -793,7 +933,7 @@
                                 Be Advance Scaffolder
                             </h1>
                             <p class="text-slate-500 text-xs sm:text-sm font-medium leading-relaxed px-2">
-                                Industrial Scaffolding Safety Training, Online Exam &amp; QR-Verified Card
+                                Industrial Scaffolding Safety Training, Online Exam &amp; PVC-Ready QR Card
                             </p>
 
                             <!-- Quick 3-Step Flow Indicator -->
@@ -802,7 +942,7 @@
                                 <span class="text-slate-400">→</span>
                                 <span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200">2. Pass 80%+</span>
                                 <span class="text-slate-400">→</span>
-                                <span class="px-2.5 py-1 rounded-lg bg-green-50 text-green-700 border border-green-200">3. QR Card</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-green-50 text-green-700 border border-green-200">3. HD PVC Card</span>
                             </div>
                         </div>
 
@@ -849,21 +989,24 @@
                 html = `
                     <main class="w-full max-w-md p-4 fade-in flex flex-col items-center">
                         <div class="mb-5 text-center">
-                            <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black uppercase tracking-widest mb-2">Card Preview</span>
+                            <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black uppercase tracking-widest mb-2">600 DPI CR80 PVC Preview</span>
                             <h2 class="text-2xl font-black text-slate-800">Sample Training Card</h2>
-                            <p class="text-slate-500 text-xs mt-1">Pass the exam with 80%+ to earn your personalized QR-verified card.</p>
+                            <p class="text-slate-500 text-xs mt-1">Pass the exam with 80%+ to earn your HD PVC-printable card.</p>
                         </div>
 
                         ${buildTrainingCardHtml(sampleUser, 93, true)}
 
-                        <div class="space-y-3 w-full max-w-xs">
-                            <button onclick="downloadIDCard(true)" class="w-full bg-amber-500 text-slate-950 py-3.5 rounded-xl font-extrabold hover:bg-amber-400 flex items-center justify-center gap-2 transition-colors shadow-md">
-                                <i data-lucide="download" style="width:18px;"></i> Download Sample Card
+                        <div class="space-y-2.5 w-full max-w-xs">
+                            <button onclick="downloadIDCard(true)" class="w-full bg-amber-500 text-slate-950 py-3.5 rounded-xl font-extrabold hover:bg-amber-400 flex items-center justify-center gap-2 transition-colors shadow-md text-sm">
+                                <i data-lucide="download" style="width:18px;"></i> Download Sample PNG (HD)
                             </button>
-                            <button onclick="startExamRegistration()" class="w-full bg-slate-900 text-white py-3.5 rounded-xl font-bold hover:bg-slate-800 flex items-center justify-center gap-2 transition-colors shadow-md">
+                            <button onclick="downloadPVCPrintPDF(true)" class="w-full bg-indigo-600 text-white py-3 rounded-xl font-bold hover:bg-indigo-700 flex items-center justify-center gap-2 transition-colors shadow-sm text-sm">
+                                <i data-lucide="printer" style="width:17px;"></i> Download PVC Print PDF (CR80)
+                            </button>
+                            <button onclick="startExamRegistration()" class="w-full bg-slate-900 text-white py-3.5 rounded-xl font-bold hover:bg-slate-800 flex items-center justify-center gap-2 transition-colors shadow-md text-sm">
                                 <i data-lucide="graduation-cap" style="width:18px;"></i> Start Assessment &amp; Earn Yours
                             </button>
-                            <button onclick="state.view='home'; render();" class="w-full border-2 border-slate-200 py-3 rounded-xl font-bold text-slate-600 hover:bg-slate-50 transition-colors">
+                            <button onclick="state.view='home'; render();" class="w-full border-2 border-slate-200 py-3 rounded-xl font-bold text-slate-600 hover:bg-slate-50 transition-colors text-sm">
                                 Back to Home
                             </button>
                         </div>
@@ -982,7 +1125,7 @@
                                 <p class="mt-4 border-t border-slate-100 pt-3">टेस्ट पूरा होने के बाद आपको आपकी टेस्ट रिपोर्ट मिलेगी, जिसमें आपके सही और गलत उत्तर स्पष्ट रूप से दिखाई देंगे।</p>
                                 <p>यदि आप पास नहीं होते हैं तो चिंता की कोई बात नहीं है। आप दोबारा प्रयास कर सकते हैं।</p>
                                 <p>जब तक आप <span class="font-bold text-red-600 text-sm">न्यूनतम 80% अंक</span> प्राप्त करके पास नहीं हो जाते, तब तक अभ्यास करते रहें। लगातार प्रयास ही सफलता की कुंजी है।</p>
-                                <p>जब आप 80% या उससे अधिक अंक प्राप्त कर लेंगे, तो आपको एक Verified Training Card (QR Code सहित) मिलेगा।</p>
+                                <p>जब आप 80% या उससे अधिक अंक प्राप्त कर लेंगे, तो आपको एक HD PVC-Printable Verified Training Card (QR Code सहित) मिलेगा।</p>
                                 
                                 <p class="font-bold text-indigo-700 text-center mt-5 pt-3 border-t border-slate-100">कृपया ईमानदारी से टेस्ट दें<br>यह आपके भविष्य और करियर के लिए महत्वपूर्ण है।</p>
                             </div>
@@ -1070,16 +1213,17 @@
                             <h2 class="text-2xl font-black text-slate-800">Exam Passed!</h2>
                             <p class="text-green-600 font-bold text-lg mb-4">Score: ${percentage}%</p>
                             
-                            <p class="text-slate-500 text-sm mb-6">Fill in your details to generate your official QR-Verified Training Card.</p>
+                            <p class="text-slate-500 text-sm mb-6">Upload a clear front-facing photo &amp; details for your HD PVC Training Card.</p>
                             
                             <div class="space-y-4 text-left">
                                 <div>
-                                    <label class="block text-xs font-bold text-slate-500 uppercase mb-2 text-center">Passport Size Photo</label>
-                                    <div class="relative w-28 h-28 mx-auto bg-slate-50 rounded-xl border-2 border-dashed border-slate-300 flex items-center justify-center overflow-hidden cursor-pointer hover:border-indigo-500 transition-colors">
+                                    <label class="block text-xs font-bold text-slate-500 uppercase mb-2 text-center">HD Passport Photo (Auto 5:6 Crop)</label>
+                                    <div class="relative w-[100px] h-[120px] mx-auto bg-slate-50 rounded-xl border-2 border-dashed border-slate-300 flex items-center justify-center overflow-hidden cursor-pointer hover:border-indigo-500 transition-colors">
                                         <input type="file" accept="image/*" onchange="handlePhotoUpload(this)" class="absolute inset-0 opacity-0 cursor-pointer z-20">
-                                        <img id="photo-preview" class="hidden w-full h-full object-cover z-10">
-                                        <div id="photo-placeholder" class="text-center text-slate-400">
+                                        <img id="photo-preview" class="hidden w-full h-full block z-10">
+                                        <div id="photo-placeholder" class="text-center text-slate-400 px-2">
                                             <i data-lucide="camera" class="mx-auto mb-1"></i>
+                                            <span class="text-[10px] font-bold block">Upload Photo</span>
                                         </div>
                                     </div>
                                 </div>
@@ -1129,7 +1273,7 @@
                                 </div>
 
                                 <button onclick="generateIDCardAndSave()" class="w-full bg-indigo-600 text-white py-4 rounded-xl font-bold shadow-md hover:bg-indigo-700 transition-colors mt-2">
-                                    Generate Verified Card
+                                    Generate HD Verified Card
                                 </button>
                             </div>
                         </div>
@@ -1145,23 +1289,27 @@
                 html = `
                     <main class="w-full max-w-md p-4 fade-in flex flex-col items-center">
                         <div class="mb-5 text-center">
+                            <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black uppercase tracking-widest mb-2">600 DPI CR80 PVC Ready</span>
                             <h2 class="text-2xl font-black text-slate-800">Training Completed</h2>
                             <p class="text-slate-500 text-xs mt-1">If download does not start automatically, use the buttons below.</p>
                         </div>
 
                         ${buildTrainingCardHtml(state.examUser, percentage, false)}
 
-                        <div class="space-y-3 w-full max-w-xs">
-                            <button onclick="downloadIDCard(false)" class="w-full bg-slate-900 text-white py-3.5 rounded-xl font-bold hover:bg-slate-800 flex items-center justify-center gap-2 transition-colors">
-                                <i data-lucide="download"></i> Download ID Card
+                        <div class="space-y-2.5 w-full max-w-xs">
+                            <button onclick="downloadIDCard(false)" class="w-full bg-slate-900 text-white py-3.5 rounded-xl font-bold hover:bg-slate-800 flex items-center justify-center gap-2 transition-colors text-sm shadow-md">
+                                <i data-lucide="download" style="width:18px;"></i> Download HD Card (PNG)
                             </button>
-                            <button onclick="downloadReportCardPDF()" class="w-full bg-indigo-600 text-white py-3.5 rounded-xl font-bold hover:bg-indigo-700 flex items-center justify-center gap-2 transition-colors">
-                                <i data-lucide="file-text"></i> Download Report Card
+                            <button onclick="downloadPVCPrintPDF(false)" class="w-full bg-amber-500 text-slate-950 py-3.5 rounded-xl font-extrabold hover:bg-amber-400 flex items-center justify-center gap-2 transition-colors text-sm shadow-md">
+                                <i data-lucide="printer" style="width:18px;"></i> Download PVC Print PDF (CR80)
+                            </button>
+                            <button onclick="downloadReportCardPDF()" class="w-full bg-indigo-600 text-white py-3.5 rounded-xl font-bold hover:bg-indigo-700 flex items-center justify-center gap-2 transition-colors text-sm">
+                                <i data-lucide="file-text" style="width:18px;"></i> Download Exam Report Card
                             </button>
                             <a href="${verifyLink}" target="_blank" class="w-full bg-green-50 border border-green-200 text-green-700 py-3 rounded-xl font-bold hover:bg-green-100 flex items-center justify-center gap-2 transition-colors text-sm">
                                 <i data-lucide="qr-code" style="width:16px;"></i> Test Live QR Page
                             </a>
-                            <button onclick="state.view='home'; render();" class="w-full border-2 border-slate-200 py-3.5 rounded-xl font-bold text-slate-600 hover:bg-slate-50 transition-colors">
+                            <button onclick="state.view='home'; render();" class="w-full border-2 border-slate-200 py-3 rounded-xl font-bold text-slate-600 hover:bg-slate-50 transition-colors text-sm">
                                 Return Home
                             </button>
                         </div>
